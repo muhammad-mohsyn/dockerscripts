@@ -1,0 +1,18 @@
+
+FROM payout.tencentcloudcr.com/global/base-payout:latest
+ARG JAR_NAME
+# 1. Create the folders: /vault at the root and /app for the application
+RUN mkdir /app
+
+# 2. Copy files into them
+COPY ${JAR_NAME} /app/application.jar
+
+# 3. Fix Windows line endings (CRLF) and make the scripts executable
+RUN echo 'x' > ~/.vault-token
+
+WORKDIR /app
+
+# 4. ENTRYPOINT always runs first; CMD is the default argument passed to it
+#ENTRYPOINT ["/entrypoint.sh"]
+ENTRYPOINT ["java", "-jar", "/app/application.jar"]
+#CMD ["/app/run.sh"]
