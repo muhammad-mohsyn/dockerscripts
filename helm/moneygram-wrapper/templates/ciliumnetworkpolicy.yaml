@@ -1,0 +1,16 @@
+{{- if .Values.ciliumPolicy.enabled }}
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: {{ include "moneygram-wrapper.fullname" . }}
+  labels:
+    {{- include "moneygram-wrapper.labels" . | nindent 4 }}
+spec:
+  endpointSelector:
+    matchLabels:
+      {{- include "moneygram-wrapper.selectorLabels" . | nindent 6 }}
+  ingress:
+    {{- toYaml .Values.ciliumPolicy.ingress | nindent 4 }}
+  egress:
+    {{- toYaml .Values.ciliumPolicy.egress | nindent 4 }}
+{{- end }}

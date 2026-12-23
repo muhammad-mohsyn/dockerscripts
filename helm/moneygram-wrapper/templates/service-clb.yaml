@@ -1,0 +1,22 @@
+{{- if and .Values.serviceCLB .Values.serviceCLB.enabled }}
+{{- $c := .Values.serviceCLB }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "moneygram-wrapper.fullname" . }}-clb
+  labels:
+    {{- include "moneygram-wrapper.labels" . | nindent 4 }}
+  annotations:
+    service.kubernetes.io/tke-existed-lbid: {{ required "serviceCLB.lbId is required" $c.lbId | quote }}
+    service.cloud.tencent.com/direct-access: {{ $c.directAccess | default false | quote }}
+    service.cloud.tencent.com/specify-protocol: {{ printf `{"%d":{"protocol":["%s"],"hosts":{"%s":{"tls":"%s"}}}}` (int (required "serviceCLB.port is required" $c.port)) (required "serviceCLB.protocol is required" $c.protocol) (required "serviceCLB.host is required" $c.host) (required "serviceCLB.certSecret is required" $c.certSecret) | squote }}
+spec:
+  type: LoadBalancer
+  ports:
+    - name: https-{{ $c.port }}
+      port: {{ $c.port }}
+      targetPort: {{ required "service.port is required" .Values.service.port }}
+      protocol: TCP
+  selector:
+    {{- include "moneygram-wrapper.selectorLabels" . | nindent 4 }}
+{{- end }}

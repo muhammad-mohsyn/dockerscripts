@@ -1,0 +1,65 @@
+# prod environment
+replicaCount: 3
+
+image:
+  repository: payout.tencentcloudcr.com/common/moneygram-wapper
+  # WARNING: "latest" in prod was explicitly requested by the owner and goes
+  # against the CLAUDE.md rule "fixed image tag in prod". Replace with a
+  # fixed tag (e.g. 1.0.0) when one is available.
+  tag: latest
+  pullPolicy: Always
+
+# Optional, e.g. [{name: my-prod-registry-secret}]
+imagePullSecrets: []
+
+# Name of an existing PROD Kubernetes Secret loaded as env vars. Empty = none.
+# Not provided yet; do not reuse names from other environments.
+existingSecret: ""
+
+service:
+  type: ClusterIP
+  port: 8078
+
+# TCP checks on service.port
+livenessProbe:
+  initialDelaySeconds: 20
+  periodSeconds: 10
+  timeoutSeconds: 3
+  failureThreshold: 3
+readinessProbe:
+  initialDelaySeconds: 10
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 3
+
+resources:
+  requests:
+    cpu: 500m
+    memory: 512Mi
+  limits:
+    cpu: 1
+    memory: 1Gi
+
+# Tencent CLB (existing, TKE-managed HTTPS listener, direct to pods).
+# Keep enabled: false until host and certSecret are filled in.
+serviceCLB:
+  enabled: false
+  lbId: lb-6dmf96h2
+  directAccess: true
+  port: 4443
+  protocol: HTTPS
+  host: ""        # domain for the HTTPS listener (not provided yet)
+  certSecret: ""  # existing Secret (Opaque) with key qcloud_cert_id (not provided yet)
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+ciliumPolicy:
+  enabled: true
+  ingress:
+    - fromEntities:
+        - all
+  egress:
+    - toEntities:
+        - all

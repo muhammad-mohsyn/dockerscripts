@@ -1,0 +1,13 @@
+{{- if and .Values.podDisruptionBudget .Values.podDisruptionBudget.enabled }}
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ include "moneygram-wrapper.fullname" . }}
+  labels:
+    {{- include "moneygram-wrapper.labels" . | nindent 4 }}
+spec:
+  minAvailable: {{ .Values.podDisruptionBudget.minAvailable }}
+  selector:
+    matchLabels:
+      {{- include "moneygram-wrapper.selectorLabels" . | nindent 6 }}
+{{- end }}

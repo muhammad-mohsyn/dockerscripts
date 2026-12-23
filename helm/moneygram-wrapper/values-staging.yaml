@@ -1,0 +1,46 @@
+# staging environment
+replicaCount: 2
+
+image:
+  repository: payout.tencentcloudcr.com/common/moneygram-wapper
+  tag: latest
+  pullPolicy: Always
+
+# Optional, e.g. [{name: my-registry-secret}]
+imagePullSecrets: []
+
+# Name of an existing Kubernetes Secret loaded as env vars. Empty = none.
+existingSecret: ""
+
+service:
+  type: ClusterIP
+  port: 8078
+
+# TCP checks on service.port
+livenessProbe:
+  initialDelaySeconds: 20
+  periodSeconds: 10
+  timeoutSeconds: 3
+  failureThreshold: 3
+readinessProbe:
+  initialDelaySeconds: 10
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 3
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 512Mi
+  limits:
+    cpu: 1
+    memory: 1Gi
+
+ciliumPolicy:
+  enabled: true
+  ingress:
+    - fromEntities:
+        - all
+  egress:
+    - toEntities:
+        - all
